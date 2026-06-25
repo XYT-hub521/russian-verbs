@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>俄语运动动词 - 定向与非定向动画教学</title>
+    <style>
+        :root {
+            --bg: #fdf6f0;
+            --card-bg: #ffffff;
+            --text: #2c2416;
+            --text-secondary: #5c4f3d;
+            --accent-dir: #3b6fb6;
+            --accent-nondir: #3a8c5c;
+            --accent-dir-light: #e8f0fa;
+            --accent-nondir-light: #e6f5ec;
+            --gold: #c7944a;
+            --gold-light: #fdf0dc;
+            --border: #e0d5c7;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 8px 40px rgba(0, 0, 0, 0.10);
+            --radius: 18px;
+            --radius-sm: 10px;
+            --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+            background: linear-gradient(160deg, #fdf6f0 0%, #f8efe4 30%, #fef9f4 70%, #fdf3e8 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            color: var(--text);
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 920px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .header {
+            text-align: center;
+            padding: 0 8px;
+        }
+        .header h1 {
+            font-size: clamp(1.6rem, 3vw, 2.2rem);
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            color: #3d2e1c;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .header h1 .flag {
+            font-size: 1.5em;
+        }
+        .header .subtitle {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            letter-spacing: 0.02em;
+            font-weight: 400;
+        }
+        .accent-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin: 0 3px;
+        }
+        .accent-dot.dir {
+            background: var(--accent-dir);
+        }
+        .accent-dot.nondir {
+            background: var(--accent-nondir);
+        }
+
+        .canvas-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-lg);
+            padding: 12px;
+            position: relative;
+            border: 1px solid var(--border);
+            transition: var(--transition);
+        }
+        .canvas-card:hover {
+            box-shadow: 0 12px 48px rgba(0, 0, 0, 0.13);
+        }
+        .canvas-wrapper {
+            position: relative;
+            width: 100%;
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+            background: linear-gradient(180deg, #e8f4fd 0%, #f0f7ee 60%, #f9f5ed 100%);
+            aspect-ratio: 16 / 9;
+            min-height: 280px;
+            cursor: default;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            border-radius: var(--radius-sm);
+        }
+
+        .canvas-mode-badge {
+            position: absolute;
+            top: 12px;
+            right: 16px;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 0.03em;
+            pointer-events: none;
+            transition: all 0.4s ease;
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            z-index: 2;
+        }
+        .canvas-mode-badge.directional {
+            background: rgba(59, 111, 182, 0.13);
+            color: #2b5a96;
+            border: 1.5px solid rgba(59, 111, 182, 0.3);
+        }
+        .canvas-mode-badge.non-directional {
+            background: rgba(58, 140, 92, 0.13);
+            color: #2a6b42;
+            border: 1.5px solid rgba(58, 140, 92, 0.3);
+        }
+
+        .verb-selector {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+        }
+        .verb-pair-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            border-radius: 28px;
+            border: 2px solid var(--border);
+            background: var(--card-bg);
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: var(--transition);
+            white-space: nowrap;
+            color: var(--text);
+            letter-spacing: 0.01em;
+            position: relative;
+        }
+        .verb-pair-btn:hover {
+            border-color: #c9b896;
+            background: #fefcf8;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.07);
+        }
+        .verb-pair-btn:active {
+            transform: scale(0.96);
+            transition: 0.1s ease;
+        }
+        .verb-pair-btn.active {
+            border-color: var(--gold);
+            background: var(--gold-light);
+            box-shadow: 0 4px 14px rgba(199, 148, 74, 0.2);
+            font-weight: 600;
+        }
+        .verb-pair-btn .emoji-icon {
+            font-size: 1.3rem;
+        }
+        .verb-pair-btn .verb-text {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            line-height: 1.2;
+        }
+        .verb-pair-btn .verb-ru {
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            color: #3d2e1c;
+        }
+        .verb-pair-btn .verb-zh {
+            font-size: 0.72rem;
+            color: var(--text-secondary);
+            font-weight: 400;
+        }
+
+        .mode-toggle-row {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .mode-toggle-btn {
+            flex: 1;
+            min-width: 140px;
+            max-width: 220px;
+            padding: 14px 20px;
+            border-radius: 30px;
+            border: 2.5px solid transparent;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            transition: var(--transition);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .mode-toggle-btn.dir-btn {
+            background: var(--accent-dir-light);
+            border-color: rgba(59, 111, 182, 0.3);
+            color: #2b5a96;
+        }
+        .mode-toggle-btn.dir-btn.active-mode {
+            background: var(--accent-dir);
+            color: #fff;
+            border-color: var(--accent-dir);
+            box-shadow: 0 8px 24px rgba(59, 111, 182, 0.35);
+            transform: translateY(-2px);
+        }
+        .mode-toggle-btn.nondir-btn {
+            background: var(--accent-nondir-light);
+            border-color: rgba(58, 140, 92, 0.3);
+            color: #2a6b42;
+        }
+        .mode-toggle-btn.nondir-btn.active-mode {
+            background: var(--accent-nondir);
+            color: #fff;
+            border-color: var(--accent-nondir);
+            box-shadow: 0 8px 24px rgba(58, 140, 92, 0.35);
+            transform: translateY(-2px);
+        }
+        .mode-toggle-btn .mode-icon {
+            display: block;
+            font-size: 1.5rem;
+            margin-bottom: 2px;
+        }
+        .mode-toggle-btn .mode-label-ru {
+            font-size: 1rem;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+        }
+        .mode-toggle-btn .mode-label-zh {
+            font-size: 0.72rem;
+            opacity: 0.85;
+            margin-top: 1px;
+        }
+
+        .info-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+        @media (max-width: 600px) {
+            .info-row {
+                grid-template-columns: 1fr;
+            }
+            .canvas-wrapper {
+                aspect-ratio: 4/3;
+                min-height: 220px;
+            }
+            .verb-pair-btn {
+                padding: 8px 12px;
+                font-size: 0.8rem;
+                gap: 5px;
+            }
+            .verb-pair-btn .emoji-icon {
+                font-size: 1.1rem;
+            }
+        }
+        .info-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 16px 18px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+        .info-card h4 {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+        .info-card.dir-card h4 {
+            color: var(--accent-dir);
+        }
+        .info-card.nondir-card h4 {
+            color: var(--accent-nondir);
+        }
+        .info-card p {
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin: 0;
+        }
+        .info-card .ru-example {
+            display: inline-block;
+            background: #f9f6f0;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            color: #3d2e1c;
+            margin: 3px 2px;
+            font-size: 0.85rem;
+        }
+
+        .conjugation-mini {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 14px 18px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            text-align: center;
+            transition: var(--transition);
+        }
+        .conjugation-mini h4 {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-bottom: 8px;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+        .conj-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px 10px;
+            font-size: 0.78rem;
+            text-align: left;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        @media (max-width: 500px) {
+            .conj-grid {
+                grid-template-columns: repeat(2, 1fr);
+                font-size: 0.72rem;
+            }
+        }
+        .conj-item {
+            display: flex;
+            gap: 4px;
+            align-items: baseline;
+        }
+        .conj-item .pronoun {
+            color: var(--text-secondary);
+            font-weight: 400;
+            min-width: 36px;
+            text-align: right;
+            font-size: 0.7rem;
+        }
+        .conj-item .form {
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            color: #3d2e1c;
+        }
+        .conj-divider {
+            grid-column: 1 / -1;
+            height: 1px;
+            background: var(--border);
+            margin: 2px 0;
+        }
+        .conj-section-label {
+            grid-column: 1 / -1;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-top: 2px;
+        }
+
+        .footer-note {
+            text-align: center;
+            font-size: 0.75rem;
+            color: #b0a394;
+            letter-spacing: 0.03em;
+            padding: 4px;
+        }
+
+        @keyframes pulse-ring {
+            0% {
+                box-shadow: 0 0 0 0 rgba(199, 148, 74, 0.4);
+            }
+            70% {
+                box-shadow: 0 0 0 14px rgba(199, 148, 74, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(199, 148, 74, 0);
+            }
+        }
+        .pulse-highlight {
+            animation: pulse-ring 2s ease-out 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>
+                <span class="flag">🇷🇺</span> Русские глаголы движения
+                <span class="flag">🇨🇳</span>
+            </h1>
+            <p class="subtitle">
+                <span class="accent-dot dir"></span> 定向运动动词（单程·有方向）&nbsp;&nbsp;vs&nbsp;&nbsp;
+                <span class="accent-dot nondir"></span> 非定向运动动词（往返·无方向·习惯性）
+            </p>
+        </div>
+
+        <div class="canvas-card" id="canvasCard">
+            <div class="canvas-wrapper" id="canvasWrapper">
+                <canvas id="mainCanvas"></canvas>
+                <div class="canvas-mode-badge directional" id="modeBadge">🔵 Направленное · 定向</div>
+            </div>
+        </div>
+
+        <div class="mode-toggle-row">
+            <button class="mode-toggle-btn dir-btn active-mode" id="btnDir" title="定向运动：单程，有明确方向">
+                <span class="mode-icon">➡️</span>
+                <span class="mode-label-ru">идти́ / е́хать ...</span>
+                <span class="mode-label-zh">定向运动 (单程)</span>
+            </button>
+            <button class="mode-toggle-btn nondir-btn" id="btnNonDir" title="非定向运动：往返、习惯性或无明显方向">
+                <span class="mode-icon">🔄</span>
+                <span class="mode-label-ru">ходи́ть / е́здить ...</span>
+                <span class="mode-label-zh">非定向运动 (往返)</span>
+            </button>
+        </div>
+
+        <div class="verb-selector" id="verbSelector">
+            <button class="verb-pair-btn active" data-verb="idti">
+                <span class="emoji-icon">🚶</span>
+                <span class="verb-text"><span class="verb-ru">идти́ / ходи́ть</span><span class="verb-zh">步行去 / 步行往返</span></span>
+            </button>
+            <button class="verb-pair-btn" data-verb="ehat">
+                <span class="emoji-icon">🚗</span>
+                <span class="verb-text"><span class="verb-ru">е́хать / е́здить</span><span class="verb-zh">乘车去 / 乘车往返</span></span>
+            </button>
+            <button class="verb-pair-btn" data-verb="bezhat">
+                <span class="emoji-icon">🏃</span>
+                <span class="verb-text"><span class="verb-ru">бежа́ть / бе́гать</span><span class="verb-zh">跑去 / 跑往返</span></span>
+            </button>
+            <button class="verb-pair-btn" data-verb="letet">
+                <span class="emoji-icon">✈️</span>
+                <span class="verb-text"><span class="verb-ru">лете́ть / лета́ть</span><span class="verb-zh">飞去 / 飞往返</span></span>
+            </button>
+            <button class="verb-pair-btn" data-verb="plyt">
+                <span class="emoji-icon">🏊</span>
+                <span class="verb-text"><span class="verb-ru">плыть / пла́вать</span><span class="verb-zh">游去 / 游往返</span></span>
+            </button>
+            <button class="verb-pair-btn" data-verb="nesti">
+                <span class="emoji-icon">📦</span>
+                <span class="verb-text"><span class="verb-ru">нести́ / носи́ть</span><span class="verb-zh">拿去 / 拿往返</span></span>
+            </button>
+            <button class="verb-pair-btn" data-verb="vezti">
+                <span class="emoji-icon">🚛</span>
+                <span class="verb-text"><span class="verb-ru">везти́ / вози́ть</span><span class="verb-zh">运去 / 运往返</span></span>
+            </button>
+        </div>
+
+        <div class="info-row">
+            <div class="info-card dir-card" id="dirInfoCard">
+                <h4>🔵 定向运动动词 · Однонаправленные</h4>
+                <p>表示<strong>有明确方向</strong>的<strong>单次</strong>运动。<br>回答 <span class="ru-example">Куда́?</span>（去哪里？）的问题。<br>例句：<span class="ru-example">Я иду́ в шко́лу.</span> 我（现在）正走去学校。</p>
+            </div>
+            <div class="info-card nondir-card" id="nondirInfoCard">
+                <h4>🟢 非定向运动动词 · Разнонаправленные</h4>
+                <p>表示<strong>往返</strong>、<strong>习惯性</strong>或<strong>无固定方向</strong>的运动。<br>回答 <span class="ru-example">Как?</span>（怎样？）或表示重复行为。<br>例句：<span class="ru-example">Я хожу́ в шко́лу.</span> 我（经常）去学校/我在学校附近走动。</p>
+            </div>
+        </div>
+
+        <div class="conjugation-mini" id="conjTable">
+            <h4>📖 现在时变位 · Настоящее время</h4>
+            <div class="conj-grid" id="conjGrid"></div>
+        </div>
+        <p class="footer-note">💡 提示：观察动画中轨迹的差异 — 定向运动留下<strong>单向清晰</strong>的路径，非定向运动留下<strong>往返重叠</strong>的痕迹。</p>
+    </div>
+
+    <script>
+        (function() {
+            const canvas = document.getElementById('mainCanvas');
+            const ctx = canvas.getContext('2d');
+            const canvasWrapper = document.getElementById('canvasWrapper');
+            const modeBadge = document.getElementById('modeBadge');
+            const btnDir = document.getElementById('btnDir');
+            const btnNonDir = document.getElementById('btnNonDir');
+            const verbSelector = document.getElementById('verbSelector');
+            const conjGrid = document.getElementById('conjGrid');
+            const dirInfoCard = document.getElementById('dirInfoCard');
+            const nondirInfoCard = document.getElementById('nondirInfoCard');
+
+            let isDirectional = true;
+            let currentVerbKey = 'idti';
+            let animationId = null;
+            let dpr = Math.min(window.devicePixelRatio || 1, 2);
+            let progress = 0;
+            let direction = 1;
+            let trailPoints = [];
+            const MAX_TRAIL_POINTS = 250;
+            let particles = [];
+            const SPEED_FACTOR = 0.5;
+
+            const verbData = {
+                'idti': {
+                    dirRu: 'идти́',
+                    nondirRu: 'ходи́ть',
+                    emoji: '🚶',
+                    emojiDefaultDir: 'left',   // 步行小人默认朝左
+                    speed: 0.004,
+                    pathYOffset: 0,
+                    pathStyle: 'ground',
+                    color: '#4a90d9',
+                    colorLight: '#a8d0f0',
+                    conjugationDir: [
+                        { pron: 'я', form: 'иду́' }, { pron: 'ты', form: 'идёшь' }, { pron: 'он/она́', form: 'идёт' },
+                        { pron: 'мы', form: 'идём' }, { pron: 'вы', form: 'идёте' }, { pron: 'они́', form: 'иду́т' }
+                    ],
+                    conjugationNonDir: [
+                        { pron: 'я', form: 'хожу́' }, { pron: 'ты', form: 'хо́дишь' }, { pron: 'он/она́', form: 'хо́дит' },
+                        { pron: 'мы', form: 'хо́дим' }, { pron: 'вы', form: 'хо́дите' }, { pron: 'они́', form: 'хо́дят' }
+                    ],
+                    exampleDir: 'Я иду́ в шко́лу.',
+                    exampleNonDir: 'Я хожу́ в шко́лу ка́ждый день.',
+                    destinationLabel: 'шко́ла 🏫',
+                    originLabel: 'дом 🏠'
+                },
+                'ehat': {
+                    dirRu: 'е́хать',
+                    nondirRu: 'е́здить',
+                    emoji: '🚗',
+                    emojiDefaultDir: 'left',   // 汽车默认朝左
+                    speed: 0.008,
+                    pathYOffset: -8,
+                    pathStyle: 'road',
+                    color: '#e07b39',
+                    colorLight: '#f5c89a',
+                    conjugationDir: [
+                        { pron: 'я', form: 'е́ду' }, { pron: 'ты', form: 'е́дешь' }, { pron: 'он/она́', form: 'е́дет' },
+                        { pron: 'мы', form: 'е́дем' }, { pron: 'вы', form: 'е́дете' }, { pron: 'они́', form: 'е́дут' }
+                    ],
+                    conjugationNonDir: [
+                        { pron: 'я', form: 'е́зжу' }, { pron: 'ты', form: 'е́здишь' }, { pron: 'он/она́', form: 'е́здит' },
+                        { pron: 'мы', form: 'е́здим' }, { pron: 'вы', form: 'е́здите' }, { pron: 'они́', form: 'е́здят' }
+                    ],
+                    exampleDir: 'Я е́ду на рабо́ту.',
+                    exampleNonDir: 'Я е́зжу на рабо́ту на маши́не.',
+                    destinationLabel: 'рабо́та 🏢',
+                    originLabel: 'дом 🏠'
+                },
+                'bezhat': {
+                    dirRu: 'бежа́ть',
+                    nondirRu: 'бе́гать',
+                    emoji: '🏃',
+                    emojiDefaultDir: 'left',   // 跑步小人默认朝左
+                    speed: 0.012,
+                    pathYOffset: 3,
+                    pathStyle: 'ground',
+                    color: '#d94a6e',
+                    colorLight: '#f0a8b8',
+                    conjugationDir: [
+                        { pron: 'я', form: 'бегу́' }, { pron: 'ты', form: 'бежи́шь' }, { pron: 'он/она́', form: 'бежи́т' },
+                        { pron: 'мы', form: 'бежи́м' }, { pron: 'вы', form: 'бежи́те' }, { pron: 'они́', form: 'бегу́т' }
+                    ],
+                    conjugationNonDir: [
+                        { pron: 'я', form: 'бе́гаю' }, { pron: 'ты', form: 'бе́гаешь' }, { pron: 'он/она́', form: 'бе́гает' },
+                        { pron: 'мы', form: 'бе́гаем' }, { pron: 'вы', form: 'бе́гаете' }, { pron: 'они́', form: 'бе́гают' }
+                    ],
+                    exampleDir: 'Я бегу́ на стадио́н.',
+                    exampleNonDir: 'Я бе́гаю ка́ждое у́тро.',
+                    destinationLabel: 'стадио́н 🏟️',
+                    originLabel: 'дом 🏠'
+                },
+                'letet': {
+                    dirRu: 'лете́ть',
+                    nondirRu: 'лета́ть',
+                    emoji: '✈️',
+                    emojiDefaultDir: 'right',  // 飞机通常默认朝右
+                    speed: 0.014,
+                    pathYOffset: -50,
+                    pathStyle: 'air',
+                    color: '#7b68c9',
+                    colorLight: '#c4b8f0',
+                    conjugationDir: [
+                        { pron: 'я', form: 'лечу́' }, { pron: 'ты', form: 'лети́шь' }, { pron: 'он/она́', form: 'лети́т' },
+                        { pron: 'мы', form: 'лети́м' }, { pron: 'вы', form: 'лети́те' }, { pron: 'они́', form: 'летя́т' }
+                    ],
+                    conjugationNonDir: [
+                        { pron: 'я', form: 'лета́ю' }, { pron: 'ты', form: 'лета́ешь' }, { pron: 'он/она́', form: 'лета́ет' },
+                        { pron: 'мы', form: 'лета́ем' }, { pron: 'вы', form: 'лета́ете' }, { pron: 'они́', form: 'лета́ют' }
+                    ],
+                    exampleDir: 'Я лечу́ в Москву́.',
+                    exampleNonDir: 'Я ча́сто лета́ю в Москву́.',
+                    destinationLabel: 'Москва́ 🏙️',
+                    originLabel: 'Петербу́рг 🌆'
+                },
+                'plyt': {
+                    dirRu: 'плыть',
+                    nondirRu: 'пла́вать',
+                    emoji: '🏊',
+                    emojiDefaultDir: 'left',   // 游泳小人默认朝左
+                    speed: 0.005,
+                    pathYOffset: -15,
+                    pathStyle: 'water',
+                    color: '#3b9db5',
+                    colorLight: '#a0dce8',
+                    conjugationDir: [
+                        { pron: 'я', form: 'плыву́' }, { pron: 'ты', form: 'плывёшь' }, { pron: 'он/она́', form: 'плывёт' },
+                        { pron: 'мы', form: 'плывём' }, { pron: 'вы', form: 'плывёте' }, { pron: 'они́', form: 'плыву́т' }
+                    ],
+                    conjugationNonDir: [
+                        { pron: 'я', form: 'пла́ваю' }, { pron: 'ты', form: 'пла́ваешь' }, { pron: 'он/она́', form: 'пла́вает' },
+                        { pron: 'мы', form: 'пла́ваем' }, { pron: 'вы', form: 'пла́ваете' }, { pron: 'они́', form: 'пла́вают' }
+                    ],
+                    exampleDir: 'Я плыву́ к о́строву.',
+                    exampleNonDir: 'Я пла́ваю в бассе́йне.',
+                    destinationLabel: 'о́стров 🏝️',
+                    originLabel: 'бе́рег 🏖️'
+                },
+                'nesti': {
+                    dirRu: 'нести́',
+                    nondirRu: 'носи́ть',
+                    emoji: '📦',
+                    emojiDefaultDir: 'left',   // 包裹无明确朝向，设为左保持一致
+                    speed: 0.0035,
+                    pathYOffset: 5,
+                    pathStyle: 'ground',
+                    color: '#8b6f47',
+                    colorLight: '#d4c4a8',
+                    conjugationDir: [
+                        { pron: 'я', form: 'несу́' }, { pron: 'ты', form: 'несёшь' }, { pron: 'он/она́', form: 'несёт' },
+                        { pron: 'мы', form: 'несём' }, { pron: 'вы', form: 'несёте' }, { pron: 'они́', form: 'несу́т' }
+                    ],
+                    conjugationNonDir: [
+                        { pron: 'я', form: 'ношу́' }, { pron: 'ты', form: 'но́сишь' }, { pron: 'он/она́', form: 'но́сит' },
+                        { pron: 'мы', form: 'но́сим' }, { pron: 'вы', form: 'но́сите' }, { pron: 'они́', form: 'но́сят' }
+                    ],
+                    exampleDir: 'Я несу́ посы́лку на по́чту.',
+                    exampleNonDir: 'Я ношу́ посы́лки ка́ждый день.',
+                    destinationLabel: 'по́чта 📮',
+                    originLabel: 'склад 📦'
+                },
+                'vezti': {
+                    dirRu: 'везти́',
+                    nondirRu: 'вози́ть',
+                    emoji: '🚛',
+                    emojiDefaultDir: 'left',   // 卡车默认朝左
+                    speed: 0.007,
+                    pathYOffset: -6,
+                    pathStyle: 'road',
+                    color: '#5c7a5e',
+                    colorLight: '#b5ccb6',
+                    conjugationDir: [
+                        { pron: 'я', form: 'везу́' }, { pron: 'ты', form: 'везёшь' }, { pron: 'он/она́', form: 'везёт' },
+                        { pron: 'мы', form: 'везём' }, { pron: 'вы', form: 'везёте' }, { pron: 'они́', form: 'везу́т' }
+                    ],
+                    conjugationNonDir: [
+                        { pron: 'я', form: 'вожу́' }, { pron: 'ты', form: 'во́зишь' }, { pron: 'он/она́', form: 'во́зит' },
+                        { pron: 'мы', form: 'во́зим' }, { pron: 'вы', form: 'во́зите' }, { pron: 'они́', form: 'во́зят' }
+                    ],
+                    exampleDir: 'Я везу́ груз в го́род.',
+                    exampleNonDir: 'Я вожу́ грузы́ ка́ждый день.',
+                    destinationLabel: 'го́род 🏙️',
+                    originLabel: 'заво́д 🏭'
+                }
+            };
+
+            function resizeCanvas() {
+                const rect = canvasWrapper.getBoundingClientRect();
+                canvas.width = rect.width * dpr;
+                canvas.height = rect.height * dpr;
+                canvas.style.width = rect.width + 'px';
+                canvas.style.height = rect.height + 'px';
+                ctx.setTransform(1, 0, 0, 1, 0, 0);
+                ctx.scale(dpr, dpr);
+            }
+
+            function spawnParticle(x, y, color) {
+                return {
+                    x, y,
+                    vx: (Math.random() - 0.5) * 1.2,
+                    vy: (Math.random() - 0.5) * 1.2 - 1.2,
+                    life: 1,
+                    decay: 0.018 + Math.random() * 0.04,
+                    size: 1.5 + Math.random() * 3.5,
+                    color
+                };
+            }
+
+            function updateParticles() {
+                for (let i = particles.length - 1; i >= 0; i--) {
+                    const p = particles[i];
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.life -= p.decay;
+                    if (p.life <= 0) particles.splice(i, 1);
+                }
+            }
+
+            function drawRoundedRect(ctx, x, y, w, h, r) {
+                ctx.beginPath();
+                ctx.moveTo(x + r, y);
+                ctx.lineTo(x + w - r, y);
+                ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+                ctx.lineTo(x + w, y + h - r);
+                ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+                ctx.lineTo(x + r, y + h);
+                ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+                ctx.lineTo(x, y + r);
+                ctx.quadraticCurveTo(x, y, x + r, y);
+                ctx.closePath();
+            }
+
+            function hexToRgb(hex) {
+                const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+                return result ? `${parseInt(result[1],16)},${parseInt(result[2],16)},${parseInt(result[3],16)}` : '100,100,100';
+            }
+
+            function drawCloud(ctx, x, y, size) {
+                ctx.beginPath();
+                ctx.arc(x, y, size * 0.5, 0, Math.PI * 2);
+                ctx.arc(x + size * 0.4, y - size * 0.2, size * 0.4, 0, Math.PI * 2);
+                ctx.arc(x + size * 0.8, y, size * 0.45, 0, Math.PI * 2);
+                ctx.arc(x + size * 0.35, y + size * 0.2, size * 0.38, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            function drawLocationMarker(ctx, x, y, label, type) {
+                const pinSize = 10;
+                if (type === 'origin') {
+                    ctx.fillStyle = '#8b7355';
+                    ctx.strokeStyle = '#6b5640';
+                } else {
+                    ctx.fillStyle = '#c7944a';
+                    ctx.strokeStyle = '#a07535';
+                }
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(x, y - pinSize - 4, pinSize, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(x - 5, y - 6);
+                ctx.lineTo(x, y + 2);
+                ctx.lineTo(x + 5, y - 6);
+                ctx.fill();
+
+                const parts = label.split(' ');
+                const iconPart = parts.pop();
+                const textPart = parts.join(' ');
+                ctx.font = '600 11px "Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#3d2e1c';
+                ctx.fillText(textPart, x, y + 22);
+                ctx.font = '16px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
+                ctx.fillText(iconPart, x, y + 38);
+            }
+
+            function drawScene(timestamp) {
+                const w = canvas.width / dpr;
+                const h = canvas.height / dpr;
+                ctx.clearRect(0, 0, w, h);
+
+                const vb = verbData[currentVerbKey];
+                const pathY = h * 0.5 + vb.pathYOffset;
+                const marginX = w * 0.12;
+                const startX = marginX;
+                const endX = w - marginX;
+                const pathLength = endX - startX;
+
+                const skyGrad = ctx.createLinearGradient(0, 0, 0, h);
+                skyGrad.addColorStop(0, '#e8f4fd');
+                skyGrad.addColorStop(0.55, '#f0f7ee');
+                skyGrad.addColorStop(1, '#f9f5ed');
+                ctx.fillStyle = skyGrad;
+                ctx.fillRect(0, 0, w, h);
+
+                ctx.fillStyle = 'rgba(255,255,255,0.7)';
+                drawCloud(ctx, w * 0.18, h * 0.16, 40);
+                drawCloud(ctx, w * 0.62, h * 0.10, 32);
+                drawCloud(ctx, w * 0.78, h * 0.20, 28);
+
+                const sunGrad = ctx.createRadialGradient(w * 0.85, h * 0.13, 8, w * 0.85, h * 0.13, 50);
+                sunGrad.addColorStop(0, 'rgba(255,244,200,0.95)');
+                sunGrad.addColorStop(0.5, 'rgba(255,230,160,0.5)');
+                sunGrad.addColorStop(1, 'rgba(255,200,120,0)');
+                ctx.fillStyle = sunGrad;
+                ctx.beginPath();
+                ctx.arc(w * 0.85, h * 0.13, 50, 0, Math.PI * 2);
+                ctx.fill();
+
+                if (vb.pathStyle === 'water') {
+                    const waterGrad = ctx.createLinearGradient(0, pathY - 20, 0, pathY + 25);
+                    waterGrad.addColorStop(0, 'rgba(180,220,240,0.5)');
+                    waterGrad.addColorStop(0.5, 'rgba(100,180,210,0.6)');
+                    waterGrad.addColorStop(1, 'rgba(60,140,180,0.5)');
+                    ctx.fillStyle = waterGrad;
+                    ctx.fillRect(startX - 10, pathY - 18, pathLength + 20, 40);
+                    ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+                    ctx.lineWidth = 1.5;
+                    ctx.setLineDash([18, 14]);
+                    ctx.lineDashOffset = -timestamp * 0.03;
+                    ctx.beginPath();
+                    ctx.moveTo(startX - 5, pathY - 5);
+                    ctx.lineTo(endX + 5, pathY - 5);
+                    ctx.stroke();
+                    ctx.setLineDash([14, 18]);
+                    ctx.lineDashOffset = -timestamp * 0.04 + 8;
+                    ctx.beginPath();
+                    ctx.moveTo(startX - 5, pathY + 8);
+                    ctx.lineTo(endX + 5, pathY + 8);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                } else if (vb.pathStyle === 'air') {
+                    ctx.strokeStyle = 'rgba(180,200,220,0.5)';
+                    ctx.lineWidth = 2;
+                    ctx.setLineDash([10, 20]);
+                    ctx.lineDashOffset = -timestamp * 0.06;
+                    ctx.beginPath();
+                    ctx.moveTo(startX, pathY);
+                    ctx.lineTo(endX, pathY);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                } else if (vb.pathStyle === 'road') {
+                    ctx.fillStyle = '#d5c8b0';
+                    ctx.fillRect(startX - 8, pathY - 10, pathLength + 16, 28);
+                    ctx.fillStyle = '#c4b598';
+                    ctx.fillRect(startX - 4, pathY - 6, pathLength + 8, 20);
+                    ctx.strokeStyle = 'rgba(255,255,255,0.6)';
+                    ctx.lineWidth = 2;
+                    ctx.setLineDash([16, 20]);
+                    ctx.lineDashOffset = -timestamp * 0.05;
+                    ctx.beginPath();
+                    ctx.moveTo(startX, pathY + 2);
+                    ctx.lineTo(endX, pathY + 2);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                } else {
+                    ctx.fillStyle = '#e8dcc8';
+                    ctx.fillRect(startX - 6, pathY - 6, pathLength + 12, 18);
+                    ctx.fillStyle = '#dfd1b8';
+                    ctx.fillRect(startX - 2, pathY - 2, pathLength + 4, 10);
+                    ctx.fillStyle = 'rgba(180,160,140,0.3)';
+                    for (let dx = startX; dx < endX; dx += 35) {
+                        ctx.beginPath();
+                        ctx.arc(dx + (timestamp * 0.01 % 35), pathY + 2, 2.5, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+
+                if (trailPoints.length > 1) {
+                    for (let i = 1; i < trailPoints.length; i++) {
+                        const alpha = i / trailPoints.length;
+                        const size = 1.5 + alpha * 3;
+                        ctx.fillStyle = isDirectional ?
+                            `rgba(${hexToRgb(vb.color)},${0.25 + alpha * 0.5})` :
+                            `rgba(${hexToRgb(vb.colorLight)},${0.2 + alpha * 0.45})`;
+                        ctx.beginPath();
+                        ctx.arc(trailPoints[i].x, trailPoints[i].y, size, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    ctx.strokeStyle = isDirectional ?
+                        `rgba(${hexToRgb(vb.color)},0.35)` :
+                        `rgba(${hexToRgb(vb.colorLight)},0.3)`;
+                    ctx.lineWidth = isDirectional ? 3 : 2;
+                    ctx.lineCap = 'round';
+                    ctx.beginPath();
+                    ctx.moveTo(trailPoints[0].x, trailPoints[0].y);
+                    for (let i = 1; i < trailPoints.length; i++) {
+                        ctx.lineTo(trailPoints[i].x, trailPoints[i].y);
+                    }
+                    ctx.stroke();
+                }
+
+                drawLocationMarker(ctx, startX, pathY, vb.originLabel, 'origin');
+                drawLocationMarker(ctx, endX, pathY, vb.destinationLabel, 'destination');
+
+                if (isDirectional) {
+                    const arrowX = startX + pathLength * 0.5;
+                    const arrowY = pathY - 28;
+                    ctx.fillStyle = vb.color;
+                    ctx.globalAlpha = 0.7;
+                    ctx.beginPath();
+                    ctx.moveTo(arrowX - 18, arrowY);
+                    ctx.lineTo(arrowX + 18, arrowY);
+                    ctx.lineTo(arrowX + 8, arrowY - 8);
+                    ctx.moveTo(arrowX + 18, arrowY);
+                    ctx.lineTo(arrowX + 8, arrowY + 8);
+                    ctx.strokeStyle = vb.color;
+                    ctx.lineWidth = 2.5;
+                    ctx.lineCap = 'round';
+                    ctx.stroke();
+                    ctx.globalAlpha = 1;
+                } else {
+                    const arrowX = startX + pathLength * 0.5;
+                    const arrowY = pathY - 28;
+                    ctx.strokeStyle = vb.colorLight;
+                    ctx.fillStyle = vb.colorLight;
+                    ctx.globalAlpha = 0.65;
+                    ctx.lineWidth = 2.5;
+                    ctx.lineCap = 'round';
+                    ctx.beginPath();
+                    ctx.moveTo(arrowX - 22, arrowY);
+                    ctx.lineTo(arrowX + 22, arrowY);
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.moveTo(arrowX - 22, arrowY);
+                    ctx.lineTo(arrowX - 12, arrowY - 8);
+                    ctx.moveTo(arrowX - 22, arrowY);
+                    ctx.lineTo(arrowX - 12, arrowY + 8);
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.moveTo(arrowX + 22, arrowY);
+                    ctx.lineTo(arrowX + 12, arrowY - 8);
+                    ctx.moveTo(arrowX + 22, arrowY);
+                    ctx.lineTo(arrowX + 12, arrowY + 8);
+                    ctx.stroke();
+                    ctx.globalAlpha = 1;
+                }
+
+                const charX = startX + progress * pathLength;
+                const charY = pathY + (vb.pathStyle === 'air' ? -8 : (vb.pathStyle === 'water' ? -3 : -2));
+                const charSize = 28;
+
+                if (vb.pathStyle !== 'air') {
+                    ctx.fillStyle = 'rgba(0,0,0,0.2)';
+                    ctx.beginPath();
+                    ctx.ellipse(charX, pathY + 8, charSize * 0.7, charSize * 0.2, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                ctx.save();
+                ctx.translate(charX, charY);
+
+                const movingRight = (isDirectional) ? true : (direction === 1);
+                const targetDir = movingRight ? 'right' : 'left';
+                if (vb.emojiDefaultDir !== targetDir) {
+                    ctx.scale(-1, 1);
+                }
+
+                const glowGrad = ctx.createRadialGradient(0, 0, charSize * 0.3, 0, 0, charSize * 1.2);
+                glowGrad.addColorStop(0, 'rgba(255,255,255,0.6)');
+                glowGrad.addColorStop(1, 'rgba(255,255,255,0)');
+                ctx.fillStyle = glowGrad;
+                ctx.beginPath();
+                ctx.arc(0, 0, charSize * 1.2, 0, Math.PI * 2);
+                ctx.fill();
+
+                const charGrad = ctx.createRadialGradient(-3, -5, charSize * 0.15, 0, 0, charSize);
+                charGrad.addColorStop(0, '#ffffff');
+                charGrad.addColorStop(0.4, vb.color);
+                charGrad.addColorStop(1, 'rgba(0,0,0,0.3)');
+                ctx.fillStyle = charGrad;
+                ctx.beginPath();
+                ctx.arc(0, 0, charSize * 0.7, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(255,255,255,0.7)';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                ctx.font = `${charSize*1.1}px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(vb.emoji, 0, 1);
+                ctx.restore();
+
+                updateParticles();
+                for (const p of particles) {
+                    ctx.save();
+                    ctx.globalAlpha = p.life;
+                    ctx.fillStyle = p.color;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                if (Math.random() < 0.4) {
+                    particles.push(spawnParticle(charX + (Math.random() - 0.5) * 20, charY + 8,
+                        isDirectional ? vb.color : vb.colorLight));
+                }
+                while (particles.length > 60) particles.shift();
+
+                const labelY = charY - charSize - 20;
+                ctx.font = '600 13px "Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif';
+                ctx.textAlign = 'center';
+                const labelText = isDirectional ? vb.dirRu : vb.nondirRu;
+                const labelW = ctx.measureText(labelText).width + 16;
+                drawRoundedRect(ctx, charX - labelW / 2, labelY - 11, labelW, 22, 11);
+                ctx.fillStyle = 'rgba(255,255,255,0.85)';
+                ctx.fill();
+                ctx.strokeStyle = isDirectional ? 'rgba(59,111,182,0.4)' : 'rgba(58,140,92,0.4)';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+                ctx.fillStyle = '#3d2e1c';
+                ctx.fillText(labelText, charX, labelY);
+
+                const dotY = pathY + 35;
+                const dotSpacing = pathLength / 20;
+                for (let i = 0; i <= 20; i++) {
+                    const dotX = startX + i * dotSpacing;
+                    const dist = Math.abs(dotX - charX);
+                    const dotAlpha = Math.max(0.08, 0.5 - dist / (pathLength * 0.3));
+                    const dotR = 1.5 + (1 - Math.min(1, dist / (pathLength * 0.25))) * 3;
+                    ctx.fillStyle = isDirectional ?
+                        `rgba(${hexToRgb(vb.color)},${dotAlpha})` :
+                        `rgba(${hexToRgb(vb.colorLight)},${dotAlpha})`;
+                    ctx.beginPath();
+                    ctx.arc(dotX, dotY, dotR, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            function animate(timestamp) {
+                const vb = verbData[currentVerbKey];
+                const speed = vb.speed * SPEED_FACTOR;
+
+                if (isDirectional) {
+                    progress += speed;
+                    if (progress >= 1.0) {
+                        progress = 0;
+                        trailPoints = [];
+                        const w = canvas.width / dpr;
+                        const endX = w - w * 0.12;
+                        const pathY = (canvas.height / dpr) * 0.5 + vb.pathYOffset;
+                        for (let i = 0; i < 20; i++) particles.push(spawnParticle(endX, pathY, vb.color));
+                    }
+                } else {
+                    progress += speed * direction;
+                    if (progress >= 1.0) {
+                        progress = 1.0;
+                        direction = -1;
+                        const w = canvas.width / dpr;
+                        const endX = w - w * 0.12;
+                        const pathY = (canvas.height / dpr) * 0.5 + vb.pathYOffset;
+                        for (let i = 0; i < 10; i++) particles.push(spawnParticle(endX, pathY, vb.colorLight));
+                    } else if (progress <= 0) {
+                        progress = 0;
+                        direction = 1;
+                        const w = canvas.width / dpr;
+                        const startX = w * 0.12;
+                        const pathY = (canvas.height / dpr) * 0.5 + vb.pathYOffset;
+                        for (let i = 0; i < 10; i++) particles.push(spawnParticle(startX, pathY, vb.colorLight));
+                    }
+                }
+
+                const w = canvas.width / dpr;
+                const h = canvas.height / dpr;
+                const pathY = h * 0.5 + vb.pathYOffset;
+                const startX = w * 0.12;
+                const endX = w - w * 0.12;
+                const charX = startX + progress * (endX - startX);
+                const charY = pathY + (vb.pathStyle === 'air' ? -8 : (vb.pathStyle === 'water' ? -3 : -2));
+                trailPoints.push({ x: charX, y: charY });
+                while (trailPoints.length > MAX_TRAIL_POINTS) trailPoints.shift();
+
+                drawScene(timestamp);
+                animationId = requestAnimationFrame(animate);
+            }
+
+            function updateModeUI() {
+                if (isDirectional) {
+                    btnDir.classList.add('active-mode');
+                    btnNonDir.classList.remove('active-mode');
+                    modeBadge.textContent = '🔵 Направленное · 定向';
+                    modeBadge.className = 'canvas-mode-badge directional';
+                } else {
+                    btnNonDir.classList.add('active-mode');
+                    btnDir.classList.remove('active-mode');
+                    modeBadge.textContent = '🟢 Разнонаправленное · 非定向';
+                    modeBadge.className = 'canvas-mode-badge non-directional';
+                }
+                updateInfoCards();
+                updateConjugationTable();
+                trailPoints = [];
+                progress = 0;
+                direction = 1;
+                particles = [];
+            }
+
+            function updateInfoCards() {
+                const vb = verbData[currentVerbKey];
+                dirInfoCard.querySelector('p').innerHTML = `
+                    表示<strong>有明确方向</strong>的<strong>单次</strong>运动。<br>
+                    回答 <span class="ru-example">Куда́?</span>（去哪里？）的问题。<br>
+                    例句：<span class="ru-example">${vb.exampleDir}</span>
+                `;
+                nondirInfoCard.querySelector('p').innerHTML = `
+                    ${isDirectional ? '' : '<strong>当前展示：非定向</strong> — '}表示<strong>往返</strong>、<strong>习惯性</strong>或<strong>无固定方向</strong>的运动。<br>
+                    回答 <span class="ru-example">Как?</span>（怎样？）或表示重复行为。<br>
+                    例句：<span class="ru-example">${vb.exampleNonDir}</span>
+                `;
+            }
+
+            function updateConjugationTable() {
+                const vb = verbData[currentVerbKey];
+                const activeConj = isDirectional ? vb.conjugationDir : vb.conjugationNonDir;
+                const activeLabel = isDirectional ? `${vb.dirRu} (定向)` : `${vb.nondirRu} (非定向)`;
+                const otherConj = isDirectional ? vb.conjugationNonDir : vb.conjugationDir;
+                const otherLabel = isDirectional ? `${vb.nondirRu} (非定向对比)` : `${vb.dirRu} (定向对比)`;
+
+                let html = `<div class="conj-section-label">⬤ ${activeLabel} — 现在时变位</div>`;
+                activeConj.forEach(item => {
+                    html += `<div class="conj-item"><span class="pronoun">${item.pron}</span><span class="form">${item.form}</span></div>`;
+                });
+                html += `<div class="conj-divider"></div><div class="conj-section-label" style="color:#999;">⬡ ${otherLabel}</div>`;
+                otherConj.forEach(item => {
+                    html += `<div class="conj-item" style="opacity:0.65;"><span class="pronoun">${item.pron}</span><span class="form">${item.form}</span></div>`;
+                });
+                conjGrid.innerHTML = html;
+            }
+
+            function updateVerbButtons() {
+                verbSelector.querySelectorAll('.verb-pair-btn').forEach(btn => {
+                    btn.classList.toggle('active', btn.dataset.verb === currentVerbKey);
+                });
+            }
+
+            function switchVerb(key) {
+                if (currentVerbKey === key) return;
+                currentVerbKey = key;
+                progress = 0;
+                direction = 1;
+                trailPoints = [];
+                particles = [];
+                updateVerbButtons();
+                updateInfoCards();
+                updateConjugationTable();
+                const vb = verbData[currentVerbKey];
+                modeBadge.textContent = isDirectional ? `🔵 ${vb.dirRu} · 定向` : `🟢 ${vb.nondirRu} · 非定向`;
+            }
+
+            btnDir.addEventListener('click', () => { if (!isDirectional) { isDirectional = true;
+                    updateModeUI(); } });
+            btnNonDir.addEventListener('click', () => { if (isDirectional) { isDirectional = false;
+                    updateModeUI(); } });
+
+            verbSelector.addEventListener('click', (e) => {
+                const btn = e.target.closest('.verb-pair-btn');
+                if (!btn) return;
+                switchVerb(btn.dataset.verb);
+                btn.classList.remove('pulse-highlight');
+                void btn.offsetWidth;
+                btn.classList.add('pulse-highlight');
+            });
+
+            document.addEventListener('keydown', (e) => {
+                const keyMap = { 'd': true, 'n': false, ' ': null, '1': 'idti', '2': 'ehat', '3': 'bezhat', '4': 'letet', '5': 'plyt', '6': 'nesti', '7': 'vezti' };
+                const val = keyMap[e.key.toLowerCase()];
+                if (val === true || val === false) {
+                    if (isDirectional !== val) {
+                        isDirectional = val;
+                        updateModeUI();
+                    }
+                } else if (val === null && e.key === ' ') {
+                    e.preventDefault();
+                    isDirectional = !isDirectional;
+                    updateModeUI();
+                } else if (typeof val === 'string') {
+                    switchVerb(val);
+                }
+            });
+
+            canvas.addEventListener('click', () => {
+                isDirectional = !isDirectional;
+                updateModeUI();
+            });
+
+            const resizeObserver = new ResizeObserver(() => {
+                resizeCanvas();
+                trailPoints = [];
+                particles = [];
+            });
+            resizeObserver.observe(canvasWrapper);
+
+            function init() {
+                resizeCanvas();
+                updateModeUI();
+                updateVerbButtons();
+                updateInfoCards();
+                updateConjugationTable();
+                animationId = requestAnimationFrame(animate);
+            }
+            init();
+
+            window.addEventListener('beforeunload', () => {
+                if (animationId) cancelAnimationFrame(animationId);
+                resizeObserver.disconnect();
+            });
+        })();
+    </script>
+</body>
+</html>
